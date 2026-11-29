@@ -1,0 +1,214 @@
+{
+  "info": {
+    "name": "LiveScore – Local Tournament Scoreboard API",
+    "description": "Complete REST API collection for Topic 13 (MERN + Socket.IO Capstone Project).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "tournamentId", "value": "" },
+    { "key": "teamId", "value": "" },
+    { "key": "teamBId", "value": "" },
+    { "key": "matchId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aarav Organiser\",\n  \"email\": \"organiser@college.edu\",\n  \"password\": \"Secret123\",\n  \"role\": \"organiser\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"organiser@college.edu\",\n  \"password\": \"Secret123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Refresh Access Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/refresh"
+          }
+        },
+        {
+          "name": "Get Current User (Protected)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Logout (Protected)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tournaments",
+      "item": [
+        {
+          "name": "List Approved Tournaments",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tournaments"
+          }
+        },
+        {
+          "name": "Create Tournament (Organiser/Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Inter-Department Cricket Cup\",\n  \"sport\": \"cricket\",\n  \"location\": \"Main College Ground\",\n  \"startDate\": \"2026-12-05\",\n  \"endDate\": \"2026-12-12\"\n}"
+            },
+            "url": "{{baseUrl}}/tournaments"
+          }
+        },
+        {
+          "name": "Approve / Reject Tournament (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\"\n}"
+            },
+            "url": "{{baseUrl}}/tournaments/{{tournamentId}}/approve"
+          }
+        },
+        {
+          "name": "Get Tournament Details",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tournaments/{{tournamentId}}"
+          }
+        },
+        {
+          "name": "Get Auto-Generated Points Table (Aggregation)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tournaments/{{tournamentId}}/points-table"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Teams",
+      "item": [
+        {
+          "name": "Create Team (Organiser/Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"CSE Strikers\",\n  \"shortCode\": \"CSES\",\n  \"captainName\": \"Rohan Verma\",\n  \"tournamentId\": \"{{tournamentId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/teams"
+          }
+        },
+        {
+          "name": "List Teams by Tournament",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/teams?tournamentId={{tournamentId}}"
+          }
+        },
+        {
+          "name": "Get Team & Match History",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/teams/{{teamId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Matches",
+      "item": [
+        {
+          "name": "Schedule Match (Organiser/Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tournamentId\": \"{{tournamentId}}\",\n  \"teamAId\": \"{{teamId}}\",\n  \"teamBId\": \"{{teamBId}}\",\n  \"scheduledAt\": \"2026-12-06T10:00:00.000Z\",\n  \"venue\": \"Pitch 1\"\n}"
+            },
+            "url": "{{baseUrl}}/matches"
+          }
+        },
+        {
+          "name": "List Matches",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/matches?tournamentId={{tournamentId}}"
+          }
+        },
+        {
+          "name": "Get Single Match",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/matches/{{matchId}}"
+          }
+        },
+        {
+          "name": "Update Live Score & Status (Scorer/Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scoreA\": 148,\n  \"detailA\": \"148/5 (20.0 ov)\",\n  \"scoreB\": 132,\n  \"detailB\": \"132/8 (20.0 ov)\",\n  \"status\": \"completed\",\n  \"isDraw\": false,\n  \"resultSummary\": \"CSE Strikers won by 16 runs\"\n}"
+            },
+            "url": "{{baseUrl}}/matches/{{matchId}}/score"
+          }
+        }
+      ]
+    }
+  ]
+}
